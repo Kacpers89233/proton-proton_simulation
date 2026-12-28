@@ -1,49 +1,60 @@
-# Symulacja zderzeń pp przy √s = 13.6 TeV
+# Proton–proton collision simulation at √s = 13.6 TeV
 
-Symulacja i analiza rozkładów cząstek w zderzeniach proton–proton przy energii środka masy √s = 13.6 TeV. Pythia 8 generuje nieelastyczne zdarzenia minimum bias (`SoftQCD:inelastic`). Program w C++17 i ROOT 6 wybiera cząstki stanu końcowego, liczy krotność oraz rozkłady pT, η i φ i zapisuje histogramy do `analysis.root`. Makro `draw_plots.C` eksportuje wykresy do PNG i PDF.
+Simulation and analysis of particle distributions in proton–proton collisions at a centre-of-mass energy of √s = 13.6 TeV. Pythia 8 generates 100,000 inelastic minimum-bias events (`SoftQCD:inelastic`). A C++17 and ROOT 6 program selects final-state particles, computes the multiplicity and the pT, η and φ distributions, and saves the histograms to `analysis.root`. The `draw_plots.C` macro exports the plots to PNG and PDF.
 
-## Wymagania
+## Results
+
+<p align="center">
+  <img src="plots/hN_combined.png" alt="Multiplicity distributions for all particles, charged particles, pions, kaons, protons and antiprotons" width="700">
+</p>
+
+The plot shows P(N), the probability that a collision produces N particles of a given type. An inelastic collision produces on average about 192 final-state particles, of which about 92 are charged. The distributions have long tails, reaching 1008 particles in total and 486 charged particles in a single event.
+
+Legend: `all` – all particles, `ch` – charged particles, `pip`/`pim` – π⁺/π⁻, `Kp`/`Km` – K⁺/K⁻, `p`/`pbar` – protons/antiprotons.
+
+The remaining plots are in the [plots/](plots/) directory.
+
+## Requirements
 
 - GNU Make
-- `g++` i standard C++17
-- Pythia 8.318 
-- ROOT 6 
+- `g++` with C++17 support
+- Pythia 8.318
+- ROOT 6
 
-`Makefile` wybiera Pythię przez zmienną `PYTHIA8` lub `pythia8-config`
-z `PATH`, a ROOT przez `root-config` z `PATH`.
+The `Makefile` finds Pythia through the `PYTHIA8` variable or `pythia8-config` in `PATH`, and ROOT through `root-config` in `PATH`.
 
-## Struktura projektu
+## Project structure
 
-| Ścieżka | Przeznaczenie |
+| Path | Purpose |
 | --- | --- |
-| `Makefile` | Sprawdza zależności, buduje `generate` i `analyze` oraz udostępnia cel `pipeline` |
-| `src/generate.cc` | Generator Pythia. Zapisuje drzewo zdarzeń do `event.root` |
-| `src/analyze.cc` | Czyta `event.root`, wypełnia histogramy i zapisuje `analysis.root` |
-| `src/draw_plots.C` | Czyta `analysis.root` i zapisuje wykresy w `plots/` |
-| `event.root` | Wynik generatora: drzewo `events` (`pp_collisions_data`) |
-| `analysis.root` | Wynik analizy: 32 znormalizowane histogramy `TH1D` |
-| `plots/` | Wykresy PNG i PDF |
-| `.vscode/c_cpp_properties.json` | Ścieżki nagłówków Pythia i ROOT oraz standard C++17 |
+| `Makefile` | Checks dependencies, builds `generate` and `analyze`, and provides the `pipeline` target |
+| `src/generate.cc` | Pythia generator. Saves the event tree to `event.root` |
+| `src/analyze.cc` | Reads `event.root`, fills the histograms and saves `analysis.root` |
+| `src/draw_plots.C` | Reads `analysis.root` and saves the plots to `plots/` |
+| `event.root` | Generator output: the `events` tree (`pp_collisions_data`). Not included in the repository |
+| `analysis.root` | Analysis output: 32 normalised `TH1D` histograms |
+| `plots/` | Plots in PNG and PDF format |
+| `.vscode/c_cpp_properties.json` | Pythia and ROOT header paths and the C++17 standard setting |
 
-Po kompilacji w katalogu projektu powstają pliki wykonywalne `generate` i `analyze`.
+Compilation creates the `generate` and `analyze` executables in the project directory.
 
-## Proces uruchomienia
+## Running the project
 
-Sklonuj repozytorium i przejdź do jego katalogu:
+Clone the repository and enter its directory:
 
 ```bash
 git clone https://github.com/Kacpers89233/proton-proton_simulation.git
 cd proton-proton_simulation
 ```
 
-Skonfiguruj ROOT i wskaż katalog instalacji Pythii:
+Set up ROOT and point to the Pythia installation directory:
 
 ```bash
-source /ścieżka/do/root/bin/thisroot.sh
-export PYTHIA8=/ścieżka/do/pythia8318
+source /path/to/root/bin/thisroot.sh
+export PYTHIA8=/path/to/pythia8318
 ```
 
-Sprawdź zależności, skompiluj programy i uruchom cały proces:
+Check the dependencies, compile the programs and run the whole pipeline:
 
 ```bash
 make check
@@ -51,11 +62,9 @@ make
 make pipeline
 ```
 
-`make` tworzy programy `generate` i `analyze`. `make pipeline` uruchamia
-kolejno generator, analizę i makro tworzące wykresy. `make clean` usuwa
-wyłącznie skompilowane programy.
+`make` builds `generate` and `analyze`. `make pipeline` runs the generator, the analysis and the plotting macro in sequence. `make clean` removes only the compiled programs.
 
-Poszczególne etapy można również uruchomić osobno:
+Each stage can also be run separately:
 
 ```bash
 ./generate
@@ -63,37 +72,31 @@ Poszczególne etapy można również uruchomić osobno:
 root -l -b -q src/draw_plots.C
 ```
 
-Kolejne etapy tworzą odpowiednio:
+The stages produce:
 
-- `generate` → `event.root`,
-- `analyze` → `analysis.root`,
-- `draw_plots.C` → `plots/<nazwa_histogramu>.png` i `plots/<nazwa_histogramu>.pdf`.
+- `generate` → `event.root`
+- `analyze` → `analysis.root`
+- `draw_plots.C` → `plots/<histogram_name>.png` and `plots/<histogram_name>.pdf`
 
-Programy należy uruchamiać z katalogu głównego, ponieważ korzystają ze ścieżek względnych.
+Run the programs from the project's main directory, because they use relative paths.
 
-## Konfiguracja edytora
+## Editor configuration
 
-Plik `.vscode/c_cpp_properties.json` korzysta ze zmiennych `PYTHIA8`
-i `ROOTSYS`, dzięki czemu nie zawiera ścieżek zależnych od komputera.
-Konfiguracja jest opcjonalna i nie wpływa na kompilację przez `make`.
+The `.vscode/c_cpp_properties.json` file uses the `PYTHIA8` and `ROOTSYS` variables, so it contains no machine-specific paths. This configuration is optional and does not affect compilation with `make`.
 
-Aby narzędzia edytora korzystały z właściwych nagłówków, skonfiguruj
-środowisko przed jego uruchomieniem:
+For the editor to find the correct headers, set up the environment before starting it:
 
 ```bash
-source /ścieżka/do/root/bin/thisroot.sh
-export PYTHIA8=/ścieżka/do/pythia8318
+source /path/to/root/bin/thisroot.sh
+export PYTHIA8=/path/to/pythia8318
 ```
 
-Następnie uruchom edytor z tego samego terminala. Zmienne zostaną użyte
-do odnalezienia nagłówków Pythii i ROOT.
+Then start the editor from the same terminal.
 
-## Uwagi
+## Notes
 
-Ziarno generatora jest stałe: `Random:setSeed = on` i `Random:seed = 100`.
-
-Rozpraszanie elastyczne (pp → pp) jest wyłączone. Przy `SoftQCD:all` stanowiło ok. 22% zdarzeń i tworzyło sztuczny pik przy krotności N = 2.
-
-Kąt azymutalny φ jest zapisywany bez zmian, w przedziale [−π, π]. Histogramy `hPhi_*` obejmują ten zakres i mają 64 biny.
-
-Histogramy są dzielone przez liczbę zdarzeń i szerokość binu: `hPt_*` to (1/N_ev) dN/dpT, `hEta_*` to (1/N_ev) dN/dη, `hPhi_*` to (1/N_ev) dN/dφ, a `hN_*` to rozkład prawdopodobieństwa P(N). Zakres krotności jest dobrany osobno dla każdej kategorii cząstek.
+- **Random seed:** the generator seed is fixed (`Random:setSeed = on`, `Random:seed = 100`), so the results are reproducible.
+- **Event selection:** elastic scattering (pp → pp) is excluded. With `SoftQCD:all` it made up about 22% of events and created an artificial peak at multiplicity N = 2.
+- **Azimuthal angle:** φ is stored unchanged in the range [−π, π]. The `hPhi_*` histograms cover this range with 64 bins.
+- **Normalisation:** histograms are divided by the number of events and the bin width. `hPt_*` shows (1/N_ev) dN/dpT, `hEta_*` shows (1/N_ev) dN/dη, `hPhi_*` shows (1/N_ev) dN/dφ, and `hN_*` shows the probability distribution P(N).
+- **Multiplicity range:** it is chosen separately for each particle category.
