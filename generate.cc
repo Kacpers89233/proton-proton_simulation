@@ -1,7 +1,6 @@
 #include "Pythia8/Pythia.h"
 #include "TFile.h"
 #include "TTree.h"
-#include <cmath>
 #include <vector>
 #include <iostream>
 #include <string>
@@ -22,7 +21,7 @@ int main(){
     pythia.readString("Beams:idA = 2212");
     pythia.readString("Beams:idB = 2212");
     pythia.readString("Beams:eCM = 13600");
-    pythia.readString("SoftQCD:all = on");
+    pythia.readString("SoftQCD:inelastic = on");
     pythia.readString("Random:setSeed = on");
     pythia.readString("Random:seed = 100");
 
@@ -63,7 +62,7 @@ int main(){
                 pdgId.push_back(p.id());
                 pt.push_back(p.pT());
                 eta.push_back(p.eta());
-                phi.push_back(std::fabs(p.phi()));
+                phi.push_back(p.phi());
                 isCharged.push_back(p.isCharged());
                 
             }

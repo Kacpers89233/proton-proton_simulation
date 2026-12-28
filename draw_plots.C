@@ -81,7 +81,6 @@ void prepare_histogram(TH1D* h, int categoryIndex = -1){
     h->SetLineWidth(2);
     h->SetFillStyle(0);
 
-    h->GetYaxis()->SetTitle("Entries");
     h->GetYaxis()->CenterTitle();
     h->GetXaxis()->SetTitleSize(0.05);
     h->GetYaxis()->SetTitleSize(0.05);
@@ -91,12 +90,16 @@ void prepare_histogram(TH1D* h, int categoryIndex = -1){
     TString histName(h->GetName());
     if (histName.BeginsWith("hPt_")) {
         h->GetXaxis()->SetTitle("p_{T} [GeV]");
+        h->GetYaxis()->SetTitle("(1/N_{ev}) dN/dp_{T} [GeV^{-1}]");
     } else if (histName.BeginsWith("hEta_")) {
         h->GetXaxis()->SetTitle("#eta");
+        h->GetYaxis()->SetTitle("(1/N_{ev}) dN/d#eta");
     } else if (histName.BeginsWith("hPhi_")) {
         h->GetXaxis()->SetTitle("#phi [rad]");
+        h->GetYaxis()->SetTitle("(1/N_{ev}) dN/d#phi [rad^{-1}]");
     } else if (histName.BeginsWith("hN_")) {
         h->GetXaxis()->SetTitle("Multiplicity N");
+        h->GetYaxis()->SetTitle("P(N)");
     }
 }
 

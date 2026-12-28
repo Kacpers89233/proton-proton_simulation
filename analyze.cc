@@ -28,10 +28,23 @@ std::map<std::string, TH1D> createHistograms(){
     std::map<std::string, TH1D> histograms;
 
     const std::map<std::string, HistConfig> config = {
-        {"hN_",   {400, 0.0, 400.0}},
         {"hPt_", {100, 0, 10}},
         {"hEta_", {100,-5,5}},
-        {"hPhi_", {64,0,TMath::Pi()}}
+        {"hPhi_", {64,-TMath::Pi(),TMath::Pi()}}
+    };
+
+    // Multiplicity ranges differ strongly between categories. Charged
+    // multiplicity is always even (charge conservation), so its bins are
+    // 2 units wide and centred on even numbers to avoid empty odd bins.
+    const std::map<std::string, HistConfig> multiplicityConfig = {
+        {"all",  {300, -0.5, 1199.5}},
+        {"ch",   {300, -1.0, 599.0}},
+        {"pip",  {250, -0.5, 249.5}},
+        {"pim",  {250, -0.5, 249.5}},
+        {"Kp",   {60, -0.5, 59.5}},
+        {"Km",   {60, -0.5, 59.5}},
+        {"p",    {60, -0.5, 59.5}},
+        {"pbar", {60, -0.5, 59.5}}
     };
 
     const std::vector<std::pair<std::string, std::string>> categories = {
@@ -57,7 +70,9 @@ std::map<std::string, TH1D> createHistograms(){
             std::string name = datatype.first + category.first;
             std::string title = datatype.second + " distribution of " + category.second;
             
-            const HistConfig& cfg = config.at(datatype.first);
+            const HistConfig& cfg = (datatype.first == "hN_")
+                ? multiplicityConfig.at(category.first)
+                : config.at(datatype.first);
 
             TH1D histogram(
                 name.c_str(),
@@ -66,6 +81,7 @@ std::map<std::string, TH1D> createHistograms(){
                 cfg.low,
                 cfg.high);
             histogram.SetDirectory(nullptr);
+            histogram.Sumw2();
             histograms.emplace(name, std::move(histogram));
         }
     }
@@ -186,6 +202,10 @@ int main(){
     }
 
     Int_t n_entries = tree->GetEntries();
+    if (n_entries == 0) {
+        std::cerr << "Tree events is empty\n";
+        return 1;
+    }
 
     TH1::AddDirectory(false);
     std::map<std::string, TH1D> histograms = createHistograms();
@@ -233,6 +253,8 @@ int main(){
         return 1;
     }
     for (auto& entry : histograms) {
+        // Normalise to one event and unit bin width, e.g. (1/N_ev) dN/deta
+        entry.second.Scale(1.0 / n_entries, "width");
         entry.second.Write();
     }
     out.Close();

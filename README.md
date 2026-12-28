@@ -1,6 +1,6 @@
 # Symulacja zderzeń pp przy √s = 13.6 TeV
 
-Symulacja i analiza rozkładów cząstek w zderzeniach proton–proton przy energii środka masy √s = 13.6 TeV. Pythia 8 generuje zdarzenia minimum bias (`SoftQCD:all`). Program w C++17 i ROOT 6 wybiera cząstki stanu końcowego, liczy krotność oraz rozkłady pT, η i φ i zapisuje histogramy do `analysis.root`. Makro `draw_plots.C` eksportuje wykresy do PNG i PDF.
+Symulacja i analiza rozkładów cząstek w zderzeniach proton–proton przy energii środka masy √s = 13.6 TeV. Pythia 8 generuje nieelastyczne zdarzenia minimum bias (`SoftQCD:inelastic`). Program w C++17 i ROOT 6 wybiera cząstki stanu końcowego, liczy krotność oraz rozkłady pT, η i φ i zapisuje histogramy do `analysis.root`. Makro `draw_plots.C` eksportuje wykresy do PNG i PDF.
 
 ## Wymagania
 
@@ -21,7 +21,7 @@ z `PATH`, a ROOT przez `root-config` z `PATH`.
 | `analyze.cc` | Czyta `event.root`, wypełnia histogramy i zapisuje `analysis.root` |
 | `draw_plots.C` | Czyta `analysis.root` i zapisuje wykresy w `plots/` |
 | `event.root` | Wynik generatora: drzewo `events` (`pp_collisions_data`) |
-| `analysis.root` | Wynik analizy: 32 histogramy `TH1D` |
+| `analysis.root` | Wynik analizy: 32 znormalizowane histogramy `TH1D` |
 | `plots/` | Wykresy PNG i PDF |
 | `.vscode/c_cpp_properties.json` | Ścieżki nagłówków Pythia i ROOT oraz standard C++17 |
 | `proton-proton_prezentacja_rozkładów.pdf` | Prezentacja rozkładów |
@@ -93,4 +93,8 @@ do odnalezienia nagłówków Pythii i ROOT.
 
 Ziarno generatora jest stałe: `Random:setSeed = on` i `Random:seed = 100`.
 
-Pythia zwraca kąt azymutalny w przedziale [−π, π]. Przed zapisem do drzewa wartość ujemna jest zamieniana na dodatnią (`std::fabs`). Tak przekształcone φ trafia do histogramu `hPhi_*` o zakresie 0–π i 64 binach.
+Rozpraszanie elastyczne (pp → pp) jest wyłączone. Przy `SoftQCD:all` stanowiło ok. 22% zdarzeń i tworzyło sztuczny pik przy krotności N = 2.
+
+Kąt azymutalny φ jest zapisywany bez zmian, w przedziale [−π, π]. Histogramy `hPhi_*` obejmują ten zakres i mają 64 biny.
+
+Histogramy są dzielone przez liczbę zdarzeń i szerokość binu: `hPt_*` to (1/N_ev) dN/dpT, `hEta_*` to (1/N_ev) dN/dη, `hPhi_*` to (1/N_ev) dN/dφ, a `hN_*` to rozkład prawdopodobieństwa P(N). Zakres krotności jest dobrany osobno dla każdej kategorii cząstek.
