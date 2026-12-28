@@ -32,20 +32,20 @@ check:
 	fi
 	@echo "Pythia 8 and ROOT are configured."
 
-generate: generate.cc | check
+generate: src/generate.cc | check
 	$(CXX) $(CPPFLAGS) \
 		$$($(PYTHIA8_CONFIG) --cxxflags) $$($(ROOT_CONFIG) --cflags) $(CXXFLAGS) \
 		$< -o $@ $(LDFLAGS) \
 		$$($(PYTHIA8_CONFIG) --libs) $$($(ROOT_CONFIG) --libs) $(LDLIBS)
 
-analyze: analyze.cc | check
+analyze: src/analyze.cc | check
 	$(CXX) $(CPPFLAGS) $$($(ROOT_CONFIG) --cflags) $(CXXFLAGS) \
 		$< -o $@ $(LDFLAGS) $$($(ROOT_CONFIG) --libs) $(LDLIBS)
 
 pipeline: all
 	./generate
 	./analyze
-	root -l -b -q draw_plots.C
+	root -l -b -q src/draw_plots.C
 
 clean:
 	rm -f generate analyze

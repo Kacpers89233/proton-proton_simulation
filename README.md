@@ -17,14 +17,13 @@ z `PATH`, a ROOT przez `root-config` z `PATH`.
 | Ścieżka | Przeznaczenie |
 | --- | --- |
 | `Makefile` | Sprawdza zależności, buduje `generate` i `analyze` oraz udostępnia cel `pipeline` |
-| `generate.cc` | Generator Pythia. Zapisuje drzewo zdarzeń do `event.root` |
-| `analyze.cc` | Czyta `event.root`, wypełnia histogramy i zapisuje `analysis.root` |
-| `draw_plots.C` | Czyta `analysis.root` i zapisuje wykresy w `plots/` |
+| `src/generate.cc` | Generator Pythia. Zapisuje drzewo zdarzeń do `event.root` |
+| `src/analyze.cc` | Czyta `event.root`, wypełnia histogramy i zapisuje `analysis.root` |
+| `src/draw_plots.C` | Czyta `analysis.root` i zapisuje wykresy w `plots/` |
 | `event.root` | Wynik generatora: drzewo `events` (`pp_collisions_data`) |
 | `analysis.root` | Wynik analizy: 32 znormalizowane histogramy `TH1D` |
 | `plots/` | Wykresy PNG i PDF |
 | `.vscode/c_cpp_properties.json` | Ścieżki nagłówków Pythia i ROOT oraz standard C++17 |
-| `proton-proton_prezentacja_rozkładów.pdf` | Prezentacja rozkładów |
 
 Po kompilacji w katalogu projektu powstają pliki wykonywalne `generate` i `analyze`.
 
@@ -61,7 +60,7 @@ Poszczególne etapy można również uruchomić osobno:
 ```bash
 ./generate
 ./analyze
-root -l -b -q draw_plots.C
+root -l -b -q src/draw_plots.C
 ```
 
 Kolejne etapy tworzą odpowiednio:
